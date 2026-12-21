@@ -1,15 +1,34 @@
+import { useCallback, useMemo } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useVistorias } from '@/hooks/useVistorias';
 import { Header } from '@/components/layout/Header';
 import { StatsCards } from '@/components/features/StatsCards';
 import { VistoriaForm } from '@/components/features/VistoriaForm';
 import { VistoriasTable } from '@/components/features/VistoriasTable';
-import { VistoriaFormData } from '@/types';
+import { VistoriaFilter, VistoriaFormData } from '@/types';
 import { useToast } from '@/hooks/use-toast';
 import { toast as notify } from 'sonner';
 
 export const Home = () => {
   const { vistorias, stats, addVistoria, updateVistoria, deleteVistoria, clearAll, exportToPDF } = useVistorias();
   const { toast } = useToast();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const requestedFilter = searchParams.get('filtro');
+  const activeFilter: VistoriaFilter = requestedFilter === 'pendentes' || requestedFilter === 'reprovadas'
+    ? requestedFilter : null;
+  const visibleVistorias = useMemo(() => vistorias.filter((vistoria) => {
+    if (activeFilter === 'pendentes') return vistoria.tipoPagamento === 'Pendente';
+    if (activeFilter === 'reprovadas') return vistoria.reprovado;
+    return true;
+  }), [vistorias, activeFilter]);
+  const handleFilterChange = useCallback((filter: VistoriaFilter) => {
+    setSearchParams((current) => {
+      const next = new URLSearchParams(current);
+      if (filter) next.set('filtro', filter);
+      else next.delete('filtro');
+      return next;
+    }, { replace: true });
+  }, [setSearchParams]);
 
   const handleAddVistoria = async (formData: VistoriaFormData) => {
     console.log('Adding vistoria:', formData);
@@ -151,13 +170,15 @@ export const Home = () => {
       
       <main className="w-full min-h-0 px-2 sm:px-4 py-4 flex-1 flex flex-col gap-4 overflow-y-auto lg:overflow-hidden">
         <div className="flex-shrink-0">
-          <StatsCards stats={stats} />
+          <StatsCards stats={stats} activeFilter={activeFilter} onFilterChange={handleFilterChange} />
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] gap-4 lg:flex-1 lg:min-h-0">
           <div className="min-w-0 h-[65vh] lg:h-auto lg:min-h-0 overflow-hidden">
             <VistoriasTable 
-              vistorias={vistorias} 
+              vistorias={visibleVistorias}
+              activeFilter={activeFilter}
+              onClearFilter={() => handleFilterChange(null)}
               onDelete={handleDeleteVistoria}
               onToggleNF={handleToggleNF}
               onUpdateReprovado={handleUpdateReprovado}

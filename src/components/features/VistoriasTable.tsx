@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { cn } from '@/lib/utils';
 import { ReprovadoCheckbox } from '@/components/features/ReprovadoCheckbox';
-import { Vistoria, VistoriaFormData } from '@/types';
+import { Vistoria, VistoriaFilter, VistoriaFormData } from '@/types';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -25,6 +25,8 @@ import {
 
 interface VistoriasTableProps {
   vistorias: Vistoria[];
+  activeFilter?: VistoriaFilter;
+  onClearFilter?: () => void;
   onDelete: (id: string) => void;
   onToggleNF?: (id: string) => void;
   onUpdateReprovado?: (id: string, reprovado: boolean) => Promise<void>;
@@ -32,7 +34,7 @@ interface VistoriasTableProps {
   onEdit?: (id: string, data: Partial<VistoriaFormData>) => void;
 }
 
-export const VistoriasTable = ({ vistorias, onDelete, onToggleNF, onUpdateReprovado, onUpdatePagamento, onEdit }: VistoriasTableProps) => {
+export const VistoriasTable = ({ vistorias, activeFilter = null, onClearFilter, onDelete, onToggleNF, onUpdateReprovado, onUpdatePagamento, onEdit }: VistoriasTableProps) => {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedVistoria, setSelectedVistoria] = useState<Vistoria | null>(null);
   const [showActionsDialog, setShowActionsDialog] = useState(false);
@@ -130,6 +132,17 @@ export const VistoriasTable = ({ vistorias, onDelete, onToggleNF, onUpdateReprov
 
   return (
     <Card className="p-2 bg-gradient-to-br from-white to-emerald-50 border-emerald-100 shadow-lg h-full min-w-0 min-h-0 flex flex-col">
+      {activeFilter && (
+        <div className="mb-2 flex flex-wrap items-center justify-between gap-2 rounded-md border border-primary/30 bg-secondary px-3 py-1">
+          <p role="status" className="text-base font-medium text-foreground">
+            Somente {activeFilter} · {vistorias.length} {vistorias.length === 1 ? 'vistoria' : 'vistorias'}
+          </p>
+          <Button type="button" variant="ghost" onClick={onClearFilter} disabled={!onClearFilter}
+            className="min-h-11 text-base text-primary hover:bg-background focus-visible:ring-primary disabled:opacity-50">
+            Mostrar todas
+          </Button>
+        </div>
+      )}
       <div className="mb-2">
         <div className="relative">
           <Search className="absolute left-2 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-emerald-500" />
@@ -173,7 +186,10 @@ export const VistoriasTable = ({ vistorias, onDelete, onToggleNF, onUpdateReprov
             {filteredVistorias.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={11} className="text-center text-muted-foreground py-6 text-sm">
-                  {searchTerm ? 'Nenhuma vistoria encontrada' : 'Nenhuma vistoria cadastrada ainda'}
+                  {searchTerm ? 'Nenhuma vistoria encontrada para esta busca'
+                    : activeFilter === 'pendentes' ? 'Nenhuma vistoria pendente'
+                    : activeFilter === 'reprovadas' ? 'Nenhuma vistoria reprovada'
+                    : 'Nenhuma vistoria cadastrada ainda'}
                 </TableCell>
               </TableRow>
             ) : (

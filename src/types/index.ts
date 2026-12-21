@@ -27,6 +27,8 @@ export interface VistoriaFormData {
   reprovado: boolean;
 }
 
+export type VistoriaFilter = 'pendentes' | 'reprovadas' | null;
+
 export interface VistoriaStats {
   total: number;
   pagas: number;
