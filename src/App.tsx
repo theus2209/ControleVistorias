@@ -5,6 +5,7 @@ import { Login } from '@/pages/Login';
 import { GastosCreditos } from '@/pages/GastosCreditos';
 import { DashboardMensal } from '@/pages/DashboardMensal';
 import { Toaster } from '@/components/ui/toaster';
+import { Toaster as SonnerToaster } from 'sonner';
 
 const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
   const { user, loading } = useAuth();
@@ -55,6 +56,7 @@ function App() {
           />
         </Routes>
         <Toaster />
+        <SonnerToaster richColors position="top-right" />
       </Router>
     </AuthProvider>
   );

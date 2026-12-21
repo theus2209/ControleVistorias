@@ -1,5 +1,5 @@
 import { VistoriaStats } from '@/types';
-import { ClipboardList, CheckCircle2, Clock, FileCheck, CreditCard, Banknote } from 'lucide-react';
+import { ClipboardList, CheckCircle2, Clock, FileCheck, CreditCard, Banknote, XCircle } from 'lucide-react';
 import { Card } from '@/components/ui/card';
 
 interface StatsCardsProps {
@@ -43,17 +43,23 @@ export const StatsCards = ({ stats }: StatsCardsProps) => {
       value: stats.comNF,
       icon: FileCheck,
       gradient: 'from-purple-500 to-purple-600'
+    },
+    {
+      label: 'Reprovadas',
+      value: stats.reprovadas,
+      icon: XCircle,
+      gradient: 'bg-destructive'
     }
   ];
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3">
+    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-7 gap-3">
       {cards.map((card, index) => {
         const Icon = card.icon;
         return (
           <Card key={index} className="p-4 bg-gradient-to-br from-white to-emerald-50 border-emerald-100 shadow-md hover:shadow-lg transition-shadow">
             <div className="flex items-center gap-3">
-              <div className={`h-10 w-10 rounded-lg bg-gradient-to-br ${card.gradient} flex items-center justify-center shadow-md`}>
+              <div className={`h-10 w-10 shrink-0 rounded-lg ${card.gradient === 'bg-destructive' ? card.gradient : `bg-gradient-to-br ${card.gradient}`} flex items-center justify-center shadow-md`}>
                 <Icon className="h-5 w-5 text-white" />
               </div>
               <div>

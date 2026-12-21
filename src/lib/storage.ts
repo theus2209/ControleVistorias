@@ -23,6 +23,7 @@ export const storageService = {
       proprietario: row.proprietario,
       nomeNoPix: row.nome_no_pix || '',
       notaFiscal: row.nota_fiscal,
+      reprovado: row.reprovado === true,
       createdAt: row.created_at,
     }));
   },
@@ -53,6 +54,7 @@ export const storageService = {
         proprietario: formData.proprietario,
         nome_no_pix: formData.nomeNoPix || '',
         nota_fiscal: formData.notaFiscal,
+        reprovado: formData.reprovado,
         user_id: user.id,
       })
       .select()
@@ -72,12 +74,13 @@ export const storageService = {
       proprietario: data.proprietario,
       nomeNoPix: data.nome_no_pix || '',
       notaFiscal: data.nota_fiscal,
+      reprovado: data.reprovado === true,
       createdAt: data.created_at,
     };
   },
 
   updateVistoria: async (id: string, formData: Partial<VistoriaFormData>): Promise<Vistoria | null> => {
-    const updateData: any = {};
+    const updateData: Record<string, string | boolean | null> = {};
     if (formData.placaChassi !== undefined) updateData.placa_chassi = formData.placaChassi;
     if (formData.responsavel !== undefined) updateData.responsavel = formData.responsavel;
     if (formData.cpf !== undefined) updateData.cpf = formData.cpf;
@@ -87,6 +90,7 @@ export const storageService = {
     if (formData.proprietario !== undefined) updateData.proprietario = formData.proprietario;
     if (formData.nomeNoPix !== undefined) updateData.nome_no_pix = formData.nomeNoPix;
     if (formData.notaFiscal !== undefined) updateData.nota_fiscal = formData.notaFiscal;
+    if (formData.reprovado !== undefined) updateData.reprovado = formData.reprovado;
 
     const { data, error } = await supabase
       .from('vistorias')
@@ -110,6 +114,7 @@ export const storageService = {
       proprietario: data.proprietario,
       nomeNoPix: data.nome_no_pix || '',
       notaFiscal: data.nota_fiscal,
+      reprovado: data.reprovado === true,
       createdAt: data.created_at,
     };
   },

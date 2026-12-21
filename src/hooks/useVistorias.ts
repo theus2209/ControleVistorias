@@ -51,6 +51,7 @@ export const useVistorias = () => {
     dinheiro: vistorias.filter(v => v.tipoPagamento === 'Dinheiro').length,
     pendentes: vistorias.filter(v => v.tipoPagamento === 'Pendente').length,
     comNF: vistorias.filter(v => v.notaFiscal).length,
+    reprovadas: vistorias.filter(v => v.reprovado).length,
   };
 
   const exportToPDF = useCallback(() => {

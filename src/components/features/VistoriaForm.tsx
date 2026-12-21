@@ -23,6 +23,7 @@ export const VistoriaForm = ({ onSubmit }: VistoriaFormProps) => {
     proprietario: '',
     nomeNoPix: '',
     notaFiscal: false,
+    reprovado: false,
   });
   const [submitting, setSubmitting] = useState(false);
 
@@ -44,6 +45,7 @@ export const VistoriaForm = ({ onSubmit }: VistoriaFormProps) => {
       proprietario: '',
       nomeNoPix: '',
       notaFiscal: false,
+      reprovado: false,
     });
   };
 
@@ -147,6 +149,17 @@ export const VistoriaForm = ({ onSubmit }: VistoriaFormProps) => {
             onChange={(e) => setFormData({ ...formData, nomeNoPix: e.target.value })}
             placeholder="Nome cadastrado no Pix"
           />
+        </div>
+
+        <div className="flex min-h-11 items-center gap-2">
+          <Checkbox
+            id="nova-reprovado"
+            checked={formData.reprovado}
+            disabled={submitting}
+            onCheckedChange={(checked) => setFormData({ ...formData, reprovado: checked === true })}
+            className="border-destructive data-[state=checked]:bg-destructive data-[state=checked]:text-destructive-foreground focus-visible:ring-destructive"
+          />
+          <Label htmlFor="nova-reprovado" className="flex min-h-11 items-center cursor-pointer">Reprovado</Label>
         </div>
 
         <div className="pt-2 sticky bottom-0 bg-gradient-to-br from-white to-emerald-50">

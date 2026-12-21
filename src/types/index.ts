@@ -10,6 +10,7 @@ export interface Vistoria {
   proprietario: string;
   nomeNoPix: string;
   notaFiscal: boolean;
+  reprovado: boolean;
   createdAt: string;
 }
 
@@ -23,6 +24,7 @@ export interface VistoriaFormData {
   proprietario: string;
   nomeNoPix: string;
   notaFiscal: boolean;
+  reprovado: boolean;
 }
 
 export interface VistoriaStats {
@@ -32,6 +34,7 @@ export interface VistoriaStats {
   dinheiro: number;
   pendentes: number;
   comNF: number;
+  reprovadas: number;
 }
 
 export interface Gasto {

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { ReprovadoCheckbox } from '@/components/features/ReprovadoCheckbox';
 import { Vistoria, VistoriaFormData } from '@/types';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -25,11 +26,12 @@ interface VistoriasTableProps {
   vistorias: Vistoria[];
   onDelete: (id: string) => void;
   onToggleNF?: (id: string) => void;
+  onUpdateReprovado?: (id: string, reprovado: boolean) => Promise<void>;
   onUpdatePagamento?: (id: string, tipo: string) => void;
   onEdit?: (id: string, data: Partial<VistoriaFormData>) => void;
 }
 
-export const VistoriasTable = ({ vistorias, onDelete, onToggleNF, onUpdatePagamento, onEdit }: VistoriasTableProps) => {
+export const VistoriasTable = ({ vistorias, onDelete, onToggleNF, onUpdateReprovado, onUpdatePagamento, onEdit }: VistoriasTableProps) => {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedVistoria, setSelectedVistoria] = useState<Vistoria | null>(null);
   const [showActionsDialog, setShowActionsDialog] = useState(false);
@@ -45,6 +47,7 @@ export const VistoriasTable = ({ vistorias, onDelete, onToggleNF, onUpdatePagame
     proprietario: '',
     nomeNoPix: '',
     notaFiscal: false,
+    reprovado: false,
   });
 
   const filteredVistorias = vistorias.filter(v => 
@@ -73,6 +76,7 @@ export const VistoriasTable = ({ vistorias, onDelete, onToggleNF, onUpdatePagame
       proprietario: selectedVistoria.proprietario,
       nomeNoPix: selectedVistoria.nomeNoPix,
       notaFiscal: selectedVistoria.notaFiscal,
+      reprovado: selectedVistoria.reprovado,
     });
   };
 
@@ -133,7 +137,13 @@ export const VistoriasTable = ({ vistorias, onDelete, onToggleNF, onUpdatePagame
       </div>
 
       <div className="rounded-md border overflow-auto flex-1 min-h-0">
-        <Table>
+        <Table className="w-full table-fixed min-w-[720px] lg:min-w-0 [&_th]:px-1 [&_td]:px-1">
+          <colgroup>
+            <col className="w-[4%]" /><col className="w-[8%]" /><col className="w-[9%]" />
+            <col className="w-[12%]" /><col className="w-[8%]" /><col className="w-[8%]" />
+            <col className="w-[12%]" /><col className="w-[13%]" /><col className="w-[13%]" />
+            <col className="w-[5%]" /><col className="w-[8%]" />
+          </colgroup>
           <TableHeader>
             <TableRow className="bg-gradient-to-r from-emerald-50 to-green-50">
               <TableHead className="w-8 font-semibold text-xs py-2">Nº</TableHead>
@@ -146,12 +156,13 @@ export const VistoriasTable = ({ vistorias, onDelete, onToggleNF, onUpdatePagame
               <TableHead className="font-semibold text-xs py-2">Proprietário</TableHead>
               <TableHead className="font-semibold text-xs py-2">Nome no Pix</TableHead>
               <TableHead className="w-12 text-center font-semibold text-xs py-2">NF</TableHead>
+              <TableHead className="text-center font-semibold text-xs py-2 break-words">Reprovado</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {filteredVistorias.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={10} className="text-center text-muted-foreground py-6 text-sm">
+                <TableCell colSpan={11} className="text-center text-muted-foreground py-6 text-sm">
                   {searchTerm ? 'Nenhuma vistoria encontrada' : 'Nenhuma vistoria cadastrada ainda'}
                 </TableCell>
               </TableRow>
@@ -171,14 +182,14 @@ export const VistoriasTable = ({ vistorias, onDelete, onToggleNF, onUpdatePagame
                   <TableCell className="font-mono text-xs py-3 max-w-[100px] break-words select-text">{vistoria.placaChassi}</TableCell>
                   <TableCell className="text-xs py-3 max-w-[120px] break-words select-text">{vistoria.responsavel}</TableCell>
                   <TableCell className="font-mono text-xs py-3 max-w-[110px] break-words select-text">{vistoria.cpf}</TableCell>
-                  <TableCell className="text-xs py-3 whitespace-nowrap select-text">{formatDate(vistoria.dataVistoria)}</TableCell>
-                  <TableCell className="text-xs py-3 whitespace-nowrap select-text">{formatDate(vistoria.dataPagamento)}</TableCell>
+                  <TableCell className="text-xs py-3 break-words select-text">{formatDate(vistoria.dataVistoria)}</TableCell>
+                  <TableCell className="text-xs py-3 break-words select-text">{formatDate(vistoria.dataPagamento)}</TableCell>
                   <TableCell className="py-3">
                     <Select
                       value={vistoria.tipoPagamento}
                       onValueChange={(value) => onUpdatePagamento?.(vistoria.id, value)}
                     >
-                      <SelectTrigger className="h-7 w-[100px] text-xs">
+                      <SelectTrigger className="h-8 w-full min-w-0 px-1 text-xs [&>svg]:w-3">
                         <SelectValue>
                           {getTipoPagamentoBadge(vistoria.tipoPagamento)}
                         </SelectValue>
@@ -203,6 +214,14 @@ export const VistoriasTable = ({ vistorias, onDelete, onToggleNF, onUpdatePagame
                       checked={vistoria.notaFiscal}
                       onCheckedChange={() => onToggleNF?.(vistoria.id)}
                       className="mx-auto h-4 w-4"
+                    />
+                  </TableCell>
+                  <TableCell className="text-center py-1">
+                    <ReprovadoCheckbox
+                      id={vistoria.id}
+                      numero={vistoria.numero}
+                      checked={vistoria.reprovado}
+                      onChange={onUpdateReprovado ? (checked) => onUpdateReprovado(vistoria.id, checked) : undefined}
                     />
                   </TableCell>
                 </TableRow>
@@ -320,6 +339,15 @@ export const VistoriasTable = ({ vistorias, onDelete, onToggleNF, onUpdatePagame
               <Label htmlFor="edit-notaFiscal" className="font-normal cursor-pointer">
                 Nota Fiscal emitida
               </Label>
+            </div>
+            <div className="flex min-h-11 items-center space-x-2">
+              <Checkbox
+                id="edit-reprovado"
+                checked={editFormData.reprovado}
+                onCheckedChange={(checked) => setEditFormData({ ...editFormData, reprovado: checked === true })}
+                className="border-destructive data-[state=checked]:bg-destructive data-[state=checked]:text-destructive-foreground focus-visible:ring-destructive"
+              />
+              <Label htmlFor="edit-reprovado" className="flex min-h-11 items-center font-normal cursor-pointer">Reprovado</Label>
             </div>
           </div>
 

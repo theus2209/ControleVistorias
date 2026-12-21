@@ -5,6 +5,7 @@ import { VistoriaForm } from '@/components/features/VistoriaForm';
 import { VistoriasTable } from '@/components/features/VistoriasTable';
 import { VistoriaFormData } from '@/types';
 import { useToast } from '@/hooks/use-toast';
+import { toast as notify } from 'sonner';
 
 export const Home = () => {
   const { vistorias, stats, addVistoria, updateVistoria, deleteVistoria, clearAll, exportToPDF } = useVistorias();
@@ -70,6 +71,23 @@ export const Home = () => {
         });
       }
     }
+  };
+
+  const handleUpdateReprovado = async (id: string, reprovado: boolean): Promise<void> => {
+    const vistoria = vistorias.find(v => v.id === id);
+    if (!vistoria) return;
+    await updateVistoria(id, { reprovado }).then(
+      (updated) => {
+        if (!updated) {
+          notify.error('Não foi possível salvar a marcação. Atualize a página e tente novamente.');
+          return;
+        }
+        notify.success(reprovado
+          ? `Vistoria ${vistoria.numero} marcada como reprovada.`
+          : `Marcação de reprovação removida da vistoria ${vistoria.numero}.`);
+      },
+      () => notify.error('Não foi possível salvar a reprovação. Verifique sua conexão e tente novamente.'),
+    );
   };
 
   const handleUpdatePagamento = async (id: string, tipo: string) => {
@@ -142,6 +160,7 @@ export const Home = () => {
               vistorias={vistorias} 
               onDelete={handleDeleteVistoria}
               onToggleNF={handleToggleNF}
+              onUpdateReprovado={handleUpdateReprovado}
               onUpdatePagamento={handleUpdatePagamento}
               onEdit={handleEditVistoria}
             />
