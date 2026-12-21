@@ -146,16 +146,16 @@ export const Home = () => {
   };
 
   return (
-    <div className="h-screen flex flex-col overflow-hidden bg-gradient-to-br from-emerald-50 via-white to-green-50">
+    <div className="h-dvh flex flex-col overflow-hidden bg-gradient-to-br from-emerald-50 via-white to-green-50">
       <Header onExport={handleExport} onClearAll={handleClearAll} />
       
-      <main className="container mx-auto px-4 py-4 flex-1 flex flex-col overflow-hidden">
-        <div className="mb-4 flex-shrink-0">
+      <main className="w-full min-h-0 px-2 sm:px-4 py-4 flex-1 flex flex-col gap-4 overflow-y-auto lg:overflow-hidden">
+        <div className="flex-shrink-0">
           <StatsCards stats={stats} />
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-4 gap-4 flex-1 overflow-hidden">
-          <div className="lg:col-span-3 overflow-hidden">
+        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] gap-4 lg:flex-1 lg:min-h-0">
+          <div className="min-w-0 h-[65vh] lg:h-auto lg:min-h-0 overflow-hidden">
             <VistoriasTable 
               vistorias={vistorias} 
               onDelete={handleDeleteVistoria}
@@ -166,7 +166,7 @@ export const Home = () => {
             />
           </div>
           
-          <div className="overflow-hidden">
+          <div className="min-w-0 h-[600px] lg:h-auto lg:min-h-0 overflow-hidden">
             <VistoriaForm onSubmit={handleAddVistoria} />
           </div>
         </div>

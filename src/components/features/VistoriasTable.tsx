@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { cn } from '@/lib/utils';
 import { ReprovadoCheckbox } from '@/components/features/ReprovadoCheckbox';
 import { Vistoria, VistoriaFormData } from '@/types';
 import { Badge } from '@/components/ui/badge';
@@ -108,9 +109,9 @@ export const VistoriasTable = ({ vistorias, onDelete, onToggleNF, onUpdateReprov
 
   const getTipoPagamentoBadge = (tipo: string) => {
     const variants: Record<string, { variant: "default" | "secondary" | "destructive" | "outline", className: string }> = {
-      'Pix': { variant: "default", className: "bg-blue-500 hover:bg-blue-600 text-xs" },
-      'Dinheiro': { variant: "default", className: "bg-green-500 hover:bg-green-600 text-xs" },
-      'Pendente': { variant: "destructive", className: "text-xs" }
+      'Pix': { variant: "default", className: "bg-blue-500 hover:bg-blue-600 text-base" },
+      'Dinheiro': { variant: "default", className: "bg-green-500 hover:bg-green-600 text-base" },
+      'Pendente': { variant: "destructive", className: "text-base" }
     };
     
     const config = variants[tipo] || variants['Pendente'];
@@ -123,40 +124,35 @@ export const VistoriasTable = ({ vistorias, onDelete, onToggleNF, onUpdateReprov
   };
 
   return (
-    <Card className="p-2 bg-gradient-to-br from-white to-emerald-50 border-emerald-100 shadow-lg h-full flex flex-col">
+    <Card className="p-2 bg-gradient-to-br from-white to-emerald-50 border-emerald-100 shadow-lg h-full min-w-0 min-h-0 flex flex-col">
       <div className="mb-2">
         <div className="relative">
           <Search className="absolute left-2 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-emerald-500" />
           <Input
+            aria-label="Buscar vistorias por placa, responsável, proprietário ou CPF"
             placeholder="Buscar por placa, responsável ou proprietário..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="pl-8 h-8 text-sm"
+            className="pl-8 h-11 text-base"
           />
         </div>
       </div>
 
-      <div className="rounded-md border overflow-auto flex-1 min-h-0">
-        <Table className="w-full table-fixed min-w-[720px] lg:min-w-0 [&_th]:px-1 [&_td]:px-1">
-          <colgroup>
-            <col className="w-[4%]" /><col className="w-[8%]" /><col className="w-[9%]" />
-            <col className="w-[12%]" /><col className="w-[8%]" /><col className="w-[8%]" />
-            <col className="w-[12%]" /><col className="w-[13%]" /><col className="w-[13%]" />
-            <col className="w-[5%]" /><col className="w-[8%]" />
-          </colgroup>
+      <div className="rounded-md border overflow-auto flex-1 min-h-0 min-w-0" role="region" aria-label="Vistorias cadastradas; role horizontalmente para visualizar todas as colunas" tabIndex={0}>
+        <Table className="w-full min-w-max table-auto [&_th]:px-3 [&_td]:px-3 [&_th]:text-base [&_td]:text-base [&_th]:whitespace-nowrap [&_td]:whitespace-nowrap">
           <TableHeader>
             <TableRow className="bg-gradient-to-r from-emerald-50 to-green-50">
-              <TableHead className="w-8 font-semibold text-xs py-2">Nº</TableHead>
-              <TableHead className="font-semibold text-xs py-2">Placa</TableHead>
-              <TableHead className="font-semibold text-xs py-2">Resp.</TableHead>
-              <TableHead className="font-semibold text-xs py-2">CPF</TableHead>
-              <TableHead className="font-semibold text-xs py-2">Dt. Vistoria</TableHead>
-              <TableHead className="font-semibold text-xs py-2">Dt. Pag.</TableHead>
-              <TableHead className="font-semibold text-xs py-2">Pag.</TableHead>
-              <TableHead className="font-semibold text-xs py-2">Proprietário</TableHead>
-              <TableHead className="font-semibold text-xs py-2">Nome no Pix</TableHead>
-              <TableHead className="w-12 text-center font-semibold text-xs py-2">NF</TableHead>
-              <TableHead className="text-center font-semibold text-xs py-2 break-words">Reprovado</TableHead>
+              <TableHead className="font-semibold py-3">Nº</TableHead>
+              <TableHead className="font-semibold py-3">Placa</TableHead>
+              <TableHead className="font-semibold py-3">Resp.</TableHead>
+              <TableHead className="font-semibold py-3">CPF</TableHead>
+              <TableHead className="font-semibold py-3">Dt. Vistoria</TableHead>
+              <TableHead className="font-semibold py-3">Dt. Pag.</TableHead>
+              <TableHead className="font-semibold py-3">Pag.</TableHead>
+              <TableHead className="font-semibold py-3">Proprietário</TableHead>
+              <TableHead className="font-semibold py-3">Nome no Pix</TableHead>
+              <TableHead className="text-center font-semibold py-3">NF</TableHead>
+              <TableHead className="text-center font-semibold py-3">Reprovado</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -170,51 +166,64 @@ export const VistoriasTable = ({ vistorias, onDelete, onToggleNF, onUpdateReprov
               filteredVistorias.map((vistoria) => (
                 <TableRow 
                   key={vistoria.id} 
-                  className="hover:bg-emerald-50/50 transition-colors"
+                  className={cn(vistoria.reprovado
+                    ? 'bg-[hsl(var(--inspection-rejected-background))] hover:bg-[hsl(var(--inspection-rejected-hover))]'
+                    : 'hover:bg-secondary')}
                 >
-                  <TableCell 
-                    className="font-medium text-xs py-3 cursor-pointer hover:bg-emerald-100 hover:font-bold transition-colors"
-                    onClick={() => handleRowClick(vistoria)}
-                    title="Clique para editar ou excluir"
-                  >
-                    {vistoria.numero}
+                  <TableCell className="font-medium py-2">
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      className="h-11 min-w-11 px-2 text-base font-semibold hover:bg-background/70 focus-visible:ring-primary"
+                      onClick={() => handleRowClick(vistoria)}
+                      aria-label={`Editar ou excluir vistoria ${vistoria.numero}`}
+                      title="Clique para editar ou excluir"
+                    >
+                      {vistoria.numero}
+                    </Button>
                   </TableCell>
-                  <TableCell className="font-mono text-xs py-3 max-w-[100px] break-words select-text">{vistoria.placaChassi}</TableCell>
-                  <TableCell className="text-xs py-3 max-w-[120px] break-words select-text">{vistoria.responsavel}</TableCell>
-                  <TableCell className="font-mono text-xs py-3 max-w-[110px] break-words select-text">{vistoria.cpf}</TableCell>
-                  <TableCell className="text-xs py-3 break-words select-text">{formatDate(vistoria.dataVistoria)}</TableCell>
-                  <TableCell className="text-xs py-3 break-words select-text">{formatDate(vistoria.dataPagamento)}</TableCell>
+                  <TableCell className="font-mono py-3 select-text">{vistoria.placaChassi}</TableCell>
+                  <TableCell className="py-3 select-text">{vistoria.responsavel}</TableCell>
+                  <TableCell className="font-mono py-3 select-text">{vistoria.cpf}</TableCell>
+                  <TableCell className="py-3 select-text">{formatDate(vistoria.dataVistoria)}</TableCell>
+                  <TableCell className="py-3 select-text">{formatDate(vistoria.dataPagamento)}</TableCell>
                   <TableCell className="py-3">
                     <Select
                       value={vistoria.tipoPagamento}
+                      disabled={!onUpdatePagamento}
                       onValueChange={(value) => onUpdatePagamento?.(vistoria.id, value)}
                     >
-                      <SelectTrigger className="h-8 w-full min-w-0 px-1 text-xs [&>svg]:w-3">
+                      <SelectTrigger aria-label={`Pagamento da vistoria ${vistoria.numero}`} className="h-11 w-full min-w-[144px] gap-2 px-2 text-base">
                         <SelectValue>
                           {getTipoPagamentoBadge(vistoria.tipoPagamento)}
                         </SelectValue>
                       </SelectTrigger>
                       <SelectContent>
                         <SelectItem value="Pendente">
-                          <Badge variant="destructive" className="text-xs">Pendente</Badge>
+                          <Badge variant="destructive" className="text-base">Pendente</Badge>
                         </SelectItem>
                         <SelectItem value="Pix">
-                          <Badge className="bg-blue-500 text-xs">Pix</Badge>
+                          <Badge className="bg-blue-500 text-base">Pix</Badge>
                         </SelectItem>
                         <SelectItem value="Dinheiro">
-                          <Badge className="bg-green-500 text-xs">Dinheiro</Badge>
+                          <Badge className="bg-green-500 text-base">Dinheiro</Badge>
                         </SelectItem>
                       </SelectContent>
                     </Select>
                   </TableCell>
-                  <TableCell className="text-xs py-3 max-w-[130px] break-words select-text">{vistoria.proprietario}</TableCell>
-                  <TableCell className="text-xs py-3 max-w-[130px] break-words select-text">{vistoria.nomeNoPix || '-'}</TableCell>
+                  <TableCell className="py-3 select-text">{vistoria.proprietario}</TableCell>
+                  <TableCell className="py-3 select-text">{vistoria.nomeNoPix || '-'}</TableCell>
                   <TableCell className="text-center py-3" onClick={(e) => e.stopPropagation()}>
-                    <Checkbox
-                      checked={vistoria.notaFiscal}
-                      onCheckedChange={() => onToggleNF?.(vistoria.id)}
-                      className="mx-auto h-4 w-4"
-                    />
+                    <Label htmlFor={`nota-fiscal-${vistoria.id}`} className="mx-auto flex min-h-11 min-w-11 items-center justify-center cursor-pointer">
+                      <Checkbox
+                        id={`nota-fiscal-${vistoria.id}`}
+                        aria-label={`Nota fiscal emitida: vistoria ${vistoria.numero}`}
+                        checked={vistoria.notaFiscal}
+                        disabled={!onToggleNF}
+                        onCheckedChange={() => onToggleNF?.(vistoria.id)}
+                        className="h-5 w-5"
+                      />
+                    </Label>
                   </TableCell>
                   <TableCell className="text-center py-1">
                     <ReprovadoCheckbox
@@ -297,7 +306,11 @@ export const VistoriasTable = ({ vistorias, onDelete, onToggleNF, onUpdateReprov
               <Label htmlFor="edit-tipoPagamento">Tipo de Pagamento</Label>
               <Select
                 value={editFormData.tipoPagamento}
-                onValueChange={(value: any) => setEditFormData({ ...editFormData, tipoPagamento: value })}
+                onValueChange={(value) => {
+                  if (value === 'Pix' || value === 'Dinheiro' || value === 'Pendente') {
+                    setEditFormData({ ...editFormData, tipoPagamento: value });
+                  }
+                }}
               >
                 <SelectTrigger id="edit-tipoPagamento">
                   <SelectValue placeholder="Selecione o tipo" />

@@ -20,6 +20,8 @@
     --accent-foreground: 0 0% 100%;
     --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 100%;
+    --inspection-rejected-background: 0 86% 95%;
+    --inspection-rejected-hover: 0 86% 92%;
     --border: 140 20% 88%;
     --input: 140 20% 92%;
     --ring: 142 76% 36%;
