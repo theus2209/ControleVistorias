@@ -38,3 +38,66 @@
     font-feature-settings: "rlig" 1, "calt" 1;
   }
 }
+
+@layer components {
+  .inspection-table {
+    min-width: 0;
+    line-height: 1.6;
+  }
+
+  .inspection-table td,
+  .inspection-table th {
+    overflow-wrap: anywhere;
+  }
+
+  @media (max-width: 1279px) {
+    .inspection-table,
+    .inspection-table tbody {
+      display: block;
+      width: 100%;
+    }
+
+    .inspection-table colgroup,
+    .inspection-table thead {
+      display: none;
+    }
+
+    .inspection-table tbody tr {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      padding: 8px;
+      width: 100%;
+    }
+
+    .inspection-table tbody td {
+      min-width: 0;
+      padding: 8px;
+    }
+
+    .inspection-table tbody td[data-label] {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+      text-align: left;
+    }
+
+    .inspection-table td[data-label]::before {
+      content: attr(data-label);
+      color: hsl(var(--foreground));
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .inspection-table td[colspan] {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (min-width: 640px) and (max-width: 1279px) {
+    .inspection-table tbody tr {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+}

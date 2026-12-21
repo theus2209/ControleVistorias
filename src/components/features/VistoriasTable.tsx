@@ -5,7 +5,7 @@ import { Vistoria, VistoriaFormData } from '@/types';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Search, Trash2, Edit } from 'lucide-react';
 import { Card } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -104,14 +104,19 @@ export const VistoriasTable = ({ vistorias, onDelete, onToggleNF, onUpdateReprov
   const formatDate = (dateString: string) => {
     if (!dateString) return '-';
     const [year, month, day] = dateString.split('-');
-    return `${day}/${month}/${year}`;
+    return (
+      <time dateTime={dateString} className="inline-flex max-w-full flex-wrap">
+        <span className="whitespace-nowrap">{`${day}/${month}`}</span>
+        <span className="whitespace-nowrap">{`/${year}`}</span>
+      </time>
+    );
   };
 
   const getTipoPagamentoBadge = (tipo: string) => {
     const variants: Record<string, { variant: "default" | "secondary" | "destructive" | "outline", className: string }> = {
-      'Pix': { variant: "default", className: "bg-blue-500 hover:bg-blue-600 text-base" },
-      'Dinheiro': { variant: "default", className: "bg-green-500 hover:bg-green-600 text-base" },
-      'Pendente': { variant: "destructive", className: "text-base" }
+      'Pix': { variant: "default", className: "bg-primary text-primary-foreground px-1 text-base font-medium" },
+      'Dinheiro': { variant: "default", className: "bg-primary text-primary-foreground px-1 text-base font-medium" },
+      'Pendente': { variant: "destructive", className: "px-1 text-base font-medium" }
     };
     
     const config = variants[tipo] || variants['Pendente'];
@@ -138,9 +143,18 @@ export const VistoriasTable = ({ vistorias, onDelete, onToggleNF, onUpdateReprov
         </div>
       </div>
 
-      <div className="rounded-md border overflow-auto flex-1 min-h-0 min-w-0" role="region" aria-label="Vistorias cadastradas; role horizontalmente para visualizar todas as colunas" tabIndex={0}>
-        <Table className="w-full min-w-max table-auto [&_th]:px-3 [&_td]:px-3 [&_th]:text-base [&_td]:text-base [&_th]:whitespace-nowrap [&_td]:whitespace-nowrap">
-          <TableHeader>
+      <div className="rounded-md border overflow-y-auto overflow-x-hidden flex-1 min-h-0 min-w-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" role="region" aria-label="Vistorias cadastradas" tabIndex={0}>
+        <table className="inspection-table w-full table-fixed text-base [&_th]:px-1 [&_td]:px-1 [&_th]:text-base [&_td]:text-base [&_th]:whitespace-normal [&_td]:whitespace-normal [&_th]:[overflow-wrap:anywhere] [&_td]:[overflow-wrap:anywhere]">
+          <caption className="sr-only">Vistorias cadastradas com dados de pagamento, nota fiscal e reprovação</caption>
+          <colgroup>
+            <col style={{ width: '5%' }} /><col style={{ width: '10%' }} />
+            <col style={{ width: '12%' }} /><col style={{ width: '12%' }} />
+            <col style={{ width: '7%' }} /><col style={{ width: '7%' }} />
+            <col style={{ width: '11%' }} /><col style={{ width: '12%' }} />
+            <col style={{ width: '12%' }} /><col style={{ width: '5%' }} />
+            <col style={{ width: '7%' }} />
+          </colgroup>
+          <TableHeader className="sticky top-0 z-10">
             <TableRow className="bg-gradient-to-r from-emerald-50 to-green-50">
               <TableHead className="font-semibold py-3">Nº</TableHead>
               <TableHead className="font-semibold py-3">Placa</TableHead>
@@ -170,11 +184,11 @@ export const VistoriasTable = ({ vistorias, onDelete, onToggleNF, onUpdateReprov
                     ? 'bg-[hsl(var(--inspection-rejected-background))] hover:bg-[hsl(var(--inspection-rejected-hover))]'
                     : 'hover:bg-secondary')}
                 >
-                  <TableCell className="font-medium py-2">
+                  <TableCell data-label="Nº" className="font-medium py-2">
                     <Button
                       type="button"
                       variant="ghost"
-                      className="h-11 min-w-11 px-2 text-base font-semibold hover:bg-background/70 focus-visible:ring-primary"
+                      className="h-11 min-w-11 max-w-full px-1 text-base font-semibold hover:bg-background/70 focus-visible:ring-primary"
                       onClick={() => handleRowClick(vistoria)}
                       aria-label={`Editar ou excluir vistoria ${vistoria.numero}`}
                       title="Clique para editar ou excluir"
@@ -182,18 +196,18 @@ export const VistoriasTable = ({ vistorias, onDelete, onToggleNF, onUpdateReprov
                       {vistoria.numero}
                     </Button>
                   </TableCell>
-                  <TableCell className="font-mono py-3 select-text">{vistoria.placaChassi}</TableCell>
-                  <TableCell className="py-3 select-text">{vistoria.responsavel}</TableCell>
-                  <TableCell className="font-mono py-3 select-text">{vistoria.cpf}</TableCell>
-                  <TableCell className="py-3 select-text">{formatDate(vistoria.dataVistoria)}</TableCell>
-                  <TableCell className="py-3 select-text">{formatDate(vistoria.dataPagamento)}</TableCell>
-                  <TableCell className="py-3">
+                  <TableCell data-label="Placa / Chassi" className="py-3 select-text">{vistoria.placaChassi}</TableCell>
+                  <TableCell data-label="Responsável" className="py-3 select-text">{vistoria.responsavel}</TableCell>
+                  <TableCell data-label="CPF" className="py-3 select-text">{vistoria.cpf}</TableCell>
+                  <TableCell data-label="Data da vistoria" className="py-3 select-text">{formatDate(vistoria.dataVistoria)}</TableCell>
+                  <TableCell data-label="Data do pagamento" className="py-3 select-text">{formatDate(vistoria.dataPagamento)}</TableCell>
+                  <TableCell data-label="Pagamento" className="py-3">
                     <Select
                       value={vistoria.tipoPagamento}
                       disabled={!onUpdatePagamento}
                       onValueChange={(value) => onUpdatePagamento?.(vistoria.id, value)}
                     >
-                      <SelectTrigger aria-label={`Pagamento da vistoria ${vistoria.numero}`} className="h-11 w-full min-w-[144px] gap-2 px-2 text-base">
+                      <SelectTrigger aria-label={`Pagamento da vistoria ${vistoria.numero}`} className="h-11 w-full min-w-0 gap-1 px-1 text-base [&>span]:min-w-0 [&>span]:line-clamp-none [&>span]:whitespace-normal [&>svg]:h-3 [&>svg]:w-3 [&>svg]:shrink-0">
                         <SelectValue>
                           {getTipoPagamentoBadge(vistoria.tipoPagamento)}
                         </SelectValue>
@@ -211,9 +225,9 @@ export const VistoriasTable = ({ vistorias, onDelete, onToggleNF, onUpdateReprov
                       </SelectContent>
                     </Select>
                   </TableCell>
-                  <TableCell className="py-3 select-text">{vistoria.proprietario}</TableCell>
-                  <TableCell className="py-3 select-text">{vistoria.nomeNoPix || '-'}</TableCell>
-                  <TableCell className="text-center py-3" onClick={(e) => e.stopPropagation()}>
+                  <TableCell data-label="Proprietário" className="py-3 select-text">{vistoria.proprietario}</TableCell>
+                  <TableCell data-label="Nome no Pix" className="py-3 select-text">{vistoria.nomeNoPix || '-'}</TableCell>
+                  <TableCell data-label="Nota fiscal" className="text-center py-3" onClick={(e) => e.stopPropagation()}>
                     <Label htmlFor={`nota-fiscal-${vistoria.id}`} className="mx-auto flex min-h-11 min-w-11 items-center justify-center cursor-pointer">
                       <Checkbox
                         id={`nota-fiscal-${vistoria.id}`}
@@ -225,7 +239,7 @@ export const VistoriasTable = ({ vistorias, onDelete, onToggleNF, onUpdateReprov
                       />
                     </Label>
                   </TableCell>
-                  <TableCell className="text-center py-1">
+                  <TableCell data-label="Reprovado" className="text-center py-1">
                     <ReprovadoCheckbox
                       id={vistoria.id}
                       numero={vistoria.numero}
@@ -237,7 +251,7 @@ export const VistoriasTable = ({ vistorias, onDelete, onToggleNF, onUpdateReprov
               ))
             )}
           </TableBody>
-        </Table>
+        </table>
       </div>
 
       <Dialog open={!!editingVistoria} onOpenChange={() => setEditingVistoria(null)}>
