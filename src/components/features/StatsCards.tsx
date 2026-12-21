@@ -14,12 +14,12 @@ interface StatsCardConfig {
   value: number;
   icon: LucideIcon;
   gradient: string;
-  filter?: Exclude<VistoriaFilter, null>;
+  filter?: VistoriaFilter;
 }
 
 export const StatsCards = ({ stats, activeFilter = null, onFilterChange }: StatsCardsProps) => {
   const cards: StatsCardConfig[] = [
-    { label: 'Total de Vistorias', value: stats.total, icon: ClipboardList, gradient: 'from-emerald-500 to-green-600' },
+    { label: 'Total de Vistorias', value: stats.total, icon: ClipboardList, gradient: 'from-emerald-500 to-green-600', filter: null },
     { label: 'Pagas', value: stats.pagas, icon: CheckCircle2, gradient: 'from-green-500 to-emerald-600' },
     { label: 'Pix', value: stats.pix, icon: CreditCard, gradient: 'from-blue-500 to-blue-600' },
     { label: 'Dinheiro', value: stats.dinheiro, icon: Banknote, gradient: 'from-teal-500 to-teal-600' },
@@ -32,7 +32,8 @@ export const StatsCards = ({ stats, activeFilter = null, onFilterChange }: Stats
     <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-7 gap-3">
       {cards.map((card) => {
         const Icon = card.icon;
-        const isActive = !!card.filter && activeFilter === card.filter;
+        const isInteractive = card.filter !== undefined;
+        const isActive = isInteractive && activeFilter === card.filter;
         const content = (
           <div className="flex items-center gap-3">
             <div className={`h-10 w-10 shrink-0 rounded-lg ${card.gradient === 'bg-destructive' ? card.gradient : `bg-gradient-to-br ${card.gradient}`} flex items-center justify-center shadow-md`}>
@@ -41,7 +42,7 @@ export const StatsCards = ({ stats, activeFilter = null, onFilterChange }: Stats
             <div className="min-w-0">
               <p className="text-xs text-muted-foreground font-medium">{card.label}</p>
               <p className="text-xl font-bold text-foreground">{card.value}</p>
-              {card.filter && <p className="text-xs font-medium text-foreground">{isActive ? 'Filtro ativo' : 'Clique para filtrar'}</p>}
+              {isInteractive && <p className="text-xs font-medium text-foreground">{card.filter === null ? (isActive ? 'Todas as vistorias' : 'Mostrar todas') : (isActive ? 'Filtro ativo' : 'Clique para filtrar')}</p>}
             </div>
           </div>
         );
@@ -50,9 +51,9 @@ export const StatsCards = ({ stats, activeFilter = null, onFilterChange }: Stats
             'bg-gradient-to-br from-white to-emerald-50 border-emerald-100 shadow-md',
             isActive && 'ring-2 ring-primary',
           )}>
-            {card.filter ? (
+            {isInteractive ? (
               <button type="button" aria-pressed={isActive} disabled={!onFilterChange}
-                aria-label={`${card.label}: ${card.value}. ${isActive ? 'Mostrar todas as vistorias' : 'Filtrar vistorias'}`}
+                aria-label={`${card.label}: ${card.value}. ${card.filter === null || isActive ? 'Mostrar todas as vistorias' : 'Filtrar vistorias'}`}
                 onClick={() => onFilterChange?.(isActive ? null : card.filter ?? null)}
                 className={cn('min-h-11 h-full w-full rounded-lg p-4 text-left transition-transform duration-150 hover:-translate-y-0.5 hover:bg-secondary active:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0', isActive && 'bg-secondary')}>
                 {content}
